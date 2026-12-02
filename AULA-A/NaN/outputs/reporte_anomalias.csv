@@ -1,0 +1,5 @@
+id_gasto,fecha,mes_periodo,rif_proveedor,nombre_proveedor,nro_factura,categoria,descripcion,monto_usd,limite_superior_usd,z_score,es_anomalia
+G-055,2025-04-18,2025-04,J-40123456-7,Elevadores Andinos C.A.,FAC-ASC-9055,Ascensores,Cambio de cable tractor y polea principal,980.0,300.165,2.6599783279678393,True
+G-056,2025-08-22,2025-08,J-41223344-5,Hidrosistemas del Sur C.A.,FAC-HID-9056,Hidroneumático,Sustitución de bomba principal y presostato,790.0,223.15125,3.1569127320988764,True
+G-057,2025-11-14,2025-11,J-40556677-8,ElectroServicios Mérida C.A.,FAC-ELC-9057,Electricidad,Reemplazo de tablero general de áreas comunes,690.0,227.32,2.4601090597828574,True
+G-058,2026-02-19,2026-02,J-29887766-1,Seguridad Residencial Segura C.A.,FAC-VIG-9058,Vigilancia,Refuerzo extraordinario de seguridad por temporada,1450.0,534.89375,2.0391468541746343,True

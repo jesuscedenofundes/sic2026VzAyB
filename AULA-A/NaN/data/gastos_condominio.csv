@@ -1,0 +1,64 @@
+id_gasto,fecha,mes_periodo,rif_proveedor,nombre_proveedor,nro_factura,categoria,descripcion,monto_usd
+G-001,2025-01-03,2025-01,J-40556677-8,ElectroServicios Mérida C.A.,FAC-ELC-1001,Electricidad,Mantenimiento eléctrico y luminarias,160.92
+G-002,2025-01-11,2025-01,J-30987654-2,Servicios Limpieza Integral C.A.,FAC-LMP-1002,Limpieza,Servicio de limpieza y aseo en áreas comunes,178.35
+G-003,2025-01-19,2025-01,J-29887766-1,Seguridad Residencial Segura C.A.,FAC-VIG-1003,Vigilancia,Servicio de vigilancia y control de acceso,493.05
+G-004,2025-02-04,2025-02,J-30987654-2,Servicios Limpieza Integral C.A.,FAC-LMP-1004,Limpieza,Servicio de limpieza y aseo en áreas comunes,182.99
+G-005,2025-02-12,2025-02,J-41223344-5,Hidrosistemas del Sur C.A.,FAC-HID-1005,Hidroneumático,Revisión y control de sistema hidroneumático,127.75
+G-006,2025-02-20,2025-02,J-40123456-7,Elevadores Andinos C.A.,FAC-ASC-1006,Ascensores,Mantenimiento preventivo de ascensores,245.34
+G-007,2025-03-05,2025-03,J-40556677-8,ElectroServicios Mérida C.A.,FAC-ELC-1007,Electricidad,Mantenimiento eléctrico y luminarias,123.66
+G-008,2025-03-13,2025-03,J-30987654-2,Servicios Limpieza Integral C.A.,FAC-LMP-1008,Limpieza,Servicio de limpieza y aseo en áreas comunes,157.61
+G-009,2025-03-21,2025-03,J-41223344-5,Hidrosistemas del Sur C.A.,FAC-HID-1009,Hidroneumático,Revisión y control de sistema hidroneumático,188.59
+G-010,2025-04-06,2025-04,J-40556677-8,ElectroServicios Mérida C.A.,FAC-ELC-1010,Electricidad,Mantenimiento eléctrico y luminarias,115.83
+G-011,2025-04-14,2025-04,J-30987654-2,Servicios Limpieza Integral C.A.,FAC-LMP-1011,Limpieza,Servicio de limpieza y aseo en áreas comunes,177.66
+G-012,2025-04-22,2025-04,V-18456789-0,Gestión Condominio Domus,FAC-ADM-1012,Administración,Honorarios y gestión administrativa mensual,164.38
+G-013,2025-05-03,2025-05,J-29887766-1,Seguridad Residencial Segura C.A.,FAC-VIG-1013,Vigilancia,Servicio de vigilancia y control de acceso,456.35
+G-014,2025-05-11,2025-05,V-18456789-0,Gestión Condominio Domus,FAC-ADM-1014,Administración,Honorarios y gestión administrativa mensual,171.11
+G-015,2025-05-19,2025-05,J-40123456-7,Elevadores Andinos C.A.,FAC-ASC-1015,Ascensores,Mantenimiento preventivo de ascensores,211.9
+G-016,2025-06-04,2025-06,J-41223344-5,Hidrosistemas del Sur C.A.,FAC-HID-1016,Hidroneumático,Revisión y control de sistema hidroneumático,155.45
+G-017,2025-06-12,2025-06,J-30987654-2,Servicios Limpieza Integral C.A.,FAC-LMP-1017,Limpieza,Servicio de limpieza y aseo en áreas comunes,192.51
+G-018,2025-06-20,2025-06,J-40123456-7,Elevadores Andinos C.A.,FAC-ASC-1018,Ascensores,Mantenimiento preventivo de ascensores,228.01
+G-019,2025-07-05,2025-07,J-40123456-7,Elevadores Andinos C.A.,FAC-ASC-1019,Ascensores,Mantenimiento preventivo de ascensores,221.04
+G-020,2025-07-13,2025-07,J-40556677-8,ElectroServicios Mérida C.A.,FAC-ELC-1020,Electricidad,Mantenimiento eléctrico y luminarias,162.34
+G-021,2025-07-21,2025-07,J-30987654-2,Servicios Limpieza Integral C.A.,FAC-LMP-1021,Limpieza,Servicio de limpieza y aseo en áreas comunes,180.29
+G-022,2025-08-06,2025-08,J-29887766-1,Seguridad Residencial Segura C.A.,FAC-VIG-1022,Vigilancia,Servicio de vigilancia y control de acceso,467.0
+G-023,2025-08-14,2025-08,V-18456789-0,Gestión Condominio Domus,FAC-ADM-1023,Administración,Honorarios y gestión administrativa mensual,174.11
+G-024,2025-08-22,2025-08,J-41223344-5,Hidrosistemas del Sur C.A.,FAC-HID-1024,Hidroneumático,Revisión y control de sistema hidroneumático,136.02
+G-025,2025-09-03,2025-09,V-18456789-0,Gestión Condominio Domus,FAC-ADM-1025,Administración,Honorarios y gestión administrativa mensual,177.99
+G-026,2025-09-11,2025-09,J-30987654-2,Servicios Limpieza Integral C.A.,FAC-LMP-1026,Limpieza,Servicio de limpieza y aseo en áreas comunes,186.88
+G-027,2025-09-19,2025-09,J-41223344-5,Hidrosistemas del Sur C.A.,FAC-HID-1027,Hidroneumático,Revisión y control de sistema hidroneumático,141.53
+G-028,2025-10-04,2025-10,J-40123456-7,Elevadores Andinos C.A.,FAC-ASC-1028,Ascensores,Mantenimiento preventivo de ascensores,196.2
+G-029,2025-10-12,2025-10,J-41223344-5,Hidrosistemas del Sur C.A.,FAC-HID-1029,Hidroneumático,Revisión y control de sistema hidroneumático,178.23
+G-030,2025-10-20,2025-10,J-30987654-2,Servicios Limpieza Integral C.A.,FAC-LMP-1030,Limpieza,Servicio de limpieza y aseo en áreas comunes,140.65
+G-031,2025-11-05,2025-11,J-40123456-7,Elevadores Andinos C.A.,FAC-ASC-1031,Ascensores,Mantenimiento preventivo de ascensores,208.79
+G-032,2025-11-13,2025-11,V-18456789-0,Gestión Condominio Domus,FAC-ADM-1032,Administración,Honorarios y gestión administrativa mensual,159.99
+G-033,2025-11-21,2025-11,J-41223344-5,Hidrosistemas del Sur C.A.,FAC-HID-1033,Hidroneumático,Revisión y control de sistema hidroneumático,168.49
+G-034,2025-12-06,2025-12,J-41223344-5,Hidrosistemas del Sur C.A.,FAC-HID-1034,Hidroneumático,Revisión y control de sistema hidroneumático,178.2
+G-035,2025-12-14,2025-12,J-40123456-7,Elevadores Andinos C.A.,FAC-ASC-1035,Ascensores,Mantenimiento preventivo de ascensores,205.33
+G-036,2025-12-22,2025-12,J-30987654-2,Servicios Limpieza Integral C.A.,FAC-LMP-1036,Limpieza,Servicio de limpieza y aseo en áreas comunes,204.18
+G-037,2026-01-03,2026-01,J-40556677-8,ElectroServicios Mérida C.A.,FAC-ELC-1037,Electricidad,Mantenimiento eléctrico y luminarias,172.87
+G-038,2026-01-11,2026-01,V-18456789-0,Gestión Condominio Domus,FAC-ADM-1038,Administración,Honorarios y gestión administrativa mensual,192.12
+G-039,2026-01-19,2026-01,J-30987654-2,Servicios Limpieza Integral C.A.,FAC-LMP-1039,Limpieza,Servicio de limpieza y aseo en áreas comunes,173.54
+G-040,2026-02-04,2026-02,J-40556677-8,ElectroServicios Mérida C.A.,FAC-ELC-1040,Electricidad,Mantenimiento eléctrico y luminarias,122.65
+G-041,2026-02-12,2026-02,V-18456789-0,Gestión Condominio Domus,FAC-ADM-1041,Administración,Honorarios y gestión administrativa mensual,192.83
+G-042,2026-02-20,2026-02,J-30987654-2,Servicios Limpieza Integral C.A.,FAC-LMP-1042,Limpieza,Servicio de limpieza y aseo en áreas comunes,150.25
+G-043,2026-03-05,2026-03,J-41223344-5,Hidrosistemas del Sur C.A.,FAC-HID-1043,Hidroneumático,Revisión y control de sistema hidroneumático,162.71
+G-044,2026-03-13,2026-03,J-29887766-1,Seguridad Residencial Segura C.A.,FAC-VIG-1044,Vigilancia,Servicio de vigilancia y control de acceso,439.88
+G-045,2026-03-21,2026-03,J-30987654-2,Servicios Limpieza Integral C.A.,FAC-LMP-1045,Limpieza,Servicio de limpieza y aseo en áreas comunes,148.46
+G-046,2026-04-06,2026-04,V-18456789-0,Gestión Condominio Domus,FAC-ADM-1046,Administración,Honorarios y gestión administrativa mensual,157.74
+G-047,2026-04-14,2026-04,J-30987654-2,Servicios Limpieza Integral C.A.,FAC-LMP-1047,Limpieza,Servicio de limpieza y aseo en áreas comunes,161.94
+G-048,2026-04-22,2026-04,J-29887766-1,Seguridad Residencial Segura C.A.,FAC-VIG-1048,Vigilancia,Servicio de vigilancia y control de acceso,478.31
+G-049,2026-05-03,2026-05,J-41223344-5,Hidrosistemas del Sur C.A.,FAC-HID-1049,Hidroneumático,Revisión y control de sistema hidroneumático,187.08
+G-050,2026-05-11,2026-05,J-40123456-7,Elevadores Andinos C.A.,FAC-ASC-1050,Ascensores,Mantenimiento preventivo de ascensores,250.08
+G-051,2026-05-19,2026-05,V-18456789-0,Gestión Condominio Domus,FAC-ADM-1051,Administración,Honorarios y gestión administrativa mensual,175.24
+G-052,2026-06-04,2026-06,J-41223344-5,Hidrosistemas del Sur C.A.,FAC-HID-1052,Hidroneumático,Revisión y control de sistema hidroneumático,155.54
+G-053,2026-06-12,2026-06,J-40556677-8,ElectroServicios Mérida C.A.,FAC-ELC-1053,Electricidad,Mantenimiento eléctrico y luminarias,135.38
+G-054,2026-06-20,2026-06,V-18456789-0,Gestión Condominio Domus,FAC-ADM-1054,Administración,Honorarios y gestión administrativa mensual,157.43
+G-055,2025-04-18,2025-04,J-40123456-7,Elevadores Andinos C.A.,FAC-ASC-9055,Ascensores,Cambio de cable tractor y polea principal,980.0
+G-056,2025-08-22,2025-08,J-41223344-5,Hidrosistemas del Sur C.A.,FAC-HID-9056,Hidroneumático,Sustitución de bomba principal y presostato,790.0
+G-057,2025-11-14,2025-11,J-40556677-8,ElectroServicios Mérida C.A.,FAC-ELC-9057,Electricidad,Reemplazo de tablero general de áreas comunes,690.0
+G-058,2026-02-19,2026-02,J-29887766-1,Seguridad Residencial Segura C.A.,FAC-VIG-9058,Vigilancia,Refuerzo extraordinario de seguridad por temporada,1450.0
+G-059,2025-01-03,2025-01,J-40556677-8,ElectroServicios Mérida C.A.,FAC-ELC-1001,Electricidad,Mantenimiento eléctrico y luminarias,160.92
+G-060,2025-01-11,2025-01,J-30987654-2,Servicios Limpieza Integral C.A.,FAC-LMP-1002,Limpieza,Servicio de limpieza y aseo en áreas comunes,178.35
+G-061,2026-06-10,2026-06,X-12345678-9,Proveedor Letra Inválida C.A.,FAC-ERR-001,Limpieza,Factura con letra inicial de RIF no permitida,150.0
+G-062,2026-06-12,2026-06,J401234567,Proveedor Sin Guiones C.A.,FAC-ERR-002,Administración,Factura con RIF sin guiones,165.0
+G-063,2026-06-15,2026-06,J-40998877-6,Suministros Incompletos C.A.,FAC-ERR-003,Electricidad,Registro con monto vacío para prueba de validación,
