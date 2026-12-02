@@ -8,6 +8,7 @@ from pathlib import Path
 
 from file_handler import (
     DATA_FOLDER,
+    OUTPUT_FOLDER,
     consolidate_data,
     data_to_dic,
     process_impact_data,
@@ -15,7 +16,8 @@ from file_handler import (
 
 try:
     from risk_score import generar_todos as generar_risk_scores
-except ImportError:  # Permite ejecutar main.py aunque risk_score.py no exista
+except ImportError:
+    # Permite ejecutar main.py aunque risk_score.py no exista
     generar_risk_scores = None
 
 
@@ -23,8 +25,11 @@ except ImportError:  # Permite ejecutar main.py aunque risk_score.py no exista
 earthquakes = {}
 
 
+# Input  : folder (Path) - Directorio base donde se almacenan las carpetas por region y pais
+# Output : None
+# Carga los terremotos por region/pais en el diccionario global earthquakes
 def cargar_terremotos(folder):
-    # Carga los terremotos por region/pais en el diccionario
+    earthquakes.clear()
     for subfolder in sorted(folder.iterdir()):
         if subfolder.is_dir():
             try:
@@ -33,6 +38,9 @@ def cargar_terremotos(folder):
                 print(f'[Warning] Could not load {subfolder}: {exc}')
 
 
+# Input  : ninguno
+# Output : None
+# Orquesta la carga, filtrado, consolidacion, geocodificacion de impacto y calculo de risk_score
 def main():
     folder = Path(DATA_FOLDER)
 
@@ -67,7 +75,9 @@ def main():
     # Genera risk_score_*.csv para cada evento con datos suficientes
     if generar_risk_scores is not None:
         try:
-            generar_risk_scores()
+            output_dir = Path(OUTPUT_FOLDER)
+            raiz_riesgo = output_dir if output_dir.exists() else Path(__file__).resolve().parent
+            generar_risk_scores(raiz_riesgo)
         except Exception as exc:
             print(f'[Error] risk score generation failed: {exc}')
     else:
