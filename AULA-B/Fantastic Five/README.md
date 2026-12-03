@@ -41,7 +41,7 @@ Desarrollar un sistema modular en Python de gestión y análisis de morosidad qu
 | **Gregory Hernández** | `@Kaljoy05` | **Bloques 1 y 2** — `ConfiguracionGlobal`, `Movimiento`, `Cliente`, `Cartera`, validadores y excepciones |
 | **Ana Ruiz** | `@Amdvrr07` | **Bloque 3** — Persistencia atómica JSON + `.bak`, dataset sintético y consulta BCV en cascada |
 | **Samuel Romero** | `@Samuel` | **Bloque 4** — `OperacionesNegocio` (altas, edición, cargos, abonos, liquidación y archivado lógico) |
-| **Rubi Cauro** | `@rubiecg` | **Bloque 5** — `MotorRiesgo` (semáforo, `indice_riesgo`, ranking, filtros y recordatorios WhatsApp) |
+| **Rubi Cuauro** | `@rubiecg` | **Bloque 5** — `MotorRiesgo` (semáforo, `indice_riesgo`, ranking, filtros y recordatorios WhatsApp) |
 | **Jesús David Guerrero Rosales** | `@Jesusdgr` | **Bloque 6 e Integración** — Analítica (`Pandas`, `NumPy`, `Matplotlib`, `Seaborn`, Excel), consola CLI y QA |
 
 ---

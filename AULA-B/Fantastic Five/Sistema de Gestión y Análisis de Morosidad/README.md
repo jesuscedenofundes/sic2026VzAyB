@@ -12,7 +12,7 @@
 | **2** | **Modelo de Entidades y Validación** (`Movimiento`, `Cliente`, `Cartera`, validadores y excepciones) | Gregory Hernández (`@Kaljoy05`) | Implementado y probado |
 | **3** | **Persistencia Atómica JSON y Tasa BCV** (`write_load.py`, `bcv.py`, `data/`) | Ana Ruiz (`@Amdvrr07`) | Implementado y probado |
 | **4** | **Operaciones de Cartera** (`src/services/operaciones_negocio.py`) | Samuel Romero (`@Samuel`) | Implementado y probado |
-| **5** | **Motor de Riesgo y Alertas** (`src/services/motor_riesgo.py`) | Rubi Cauro (`@rubiecg`) | Implementado y probado |
+| **5** | **Motor de Riesgo y Alertas** (`src/services/motor_riesgo.py`) | Rubi Cuauro (`@rubiecg`) | Implementado y probado |
 | **6** | **Analítica, Gráficos e Interfaz de Consola** (`src/analytics/`, `src/ui/consola.py`, `main.py`) | Jesús David Guerrero (`@Jesusdgr`) | Implementado y probado |
 
 ---
