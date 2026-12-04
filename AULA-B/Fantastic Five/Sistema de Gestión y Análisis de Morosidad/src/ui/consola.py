@@ -326,7 +326,7 @@ class InterfazConsola:
     def opcion_registrar_cargo(self) -> None:
         self._titulo("2. REGISTRAR CARGO (VENTA FIADA)")
         cedula = self._resolver_cedula_cliente("Cedula, nombre o telefono del cliente: ")
-        moneda = self._input("Ingresar monto en [1] Bolivares (Bs) o [2] Dolares (USD) [1]: ").strip() or "1"
+        moneda = self._input("Ingresar monto en [1] Bolivares (Bs) o [2] Dolares (USD) [Por defecto opción 1]: ").strip() or "1"
 
         tasa = self._cartera.configuracion.tasa_bcv
         if moneda == "2":
@@ -387,7 +387,7 @@ class InterfazConsola:
             self._output("[INFO] Este cliente esta solvente y no tiene deuda pendiente.")
             return
 
-        modo = self._input("Tipo de pago: [1] Abono parcial | [2] Liquidar deuda total [1]: ").strip() or "1"
+        modo = self._input("Tipo de pago: [1] Abono parcial | [2] Liquidar deuda total [Por defecto opción 1]: ").strip() or "1"
         descripcion = self._pedir_texto(
             "Referencia/descripcion del pago (ej. Pago Movil #1234): ",
             permitir_vacio=True,
@@ -399,7 +399,7 @@ class InterfazConsola:
                 descripcion=descripcion or "Liquidacion total de deuda",
             )
         else:
-            moneda = self._input("Monto en [1] Bolivares (Bs) o [2] Dolares (USD) [1]: ").strip() or "1"
+            moneda = self._input("Monto en [1] Bolivares (Bs) o [2] Dolares (USD) [Por defecto opción 1]: ").strip() or "1"
             if moneda == "2":
                 monto_usd = self._pedir_float_positivo("Monto del abono en USD: ")
                 monto_bs = self._cartera.configuracion.convertir_usd_a_bs(monto_usd)
@@ -477,7 +477,7 @@ class InterfazConsola:
     def opcion_listar_clientes(self) -> None:
         self._titulo("5. LISTADO DE CLIENTES")
         self._output("  Filtro: [1] Operativos (sin archivados) | [2] Solo con deuda | [3] Solo Solventes | [4] Todos")
-        filtro = self._input("Elige filtro [1]: ").strip() or "1"
+        filtro = self._input("Elige filtro [Por defecto opción 1]: ").strip() or "1"
 
         if filtro == "3":
             clientes = self._operaciones.listar_clientes(incluir_archivados=False, estado="Solvente")
@@ -533,7 +533,7 @@ class InterfazConsola:
             "  Ordenar por: [1] Mayor deuda USD/Bs | [2] Mas dias sin abono | "
             "[3] Mayor indice de riesgo | [4] Mayor antiguedad total"
         )
-        sel = self._input("Criterio [1]: ").strip() or "1"
+        sel = self._input("Criterio [Por defecto opción 1]: ").strip() or "1"
         mapa_criterio = {
             "1": "monto",
             "2": "dias_sin_abono",
@@ -543,7 +543,7 @@ class InterfazConsola:
         criterio = mapa_criterio.get(sel, "monto")
 
         self._output("  Filtrar semaforo: [1] Todos | [2] Rojo | [3] Amarillo | [4] Verde")
-        filtro_sem = self._input("Filtro [1]: ").strip() or "1"
+        filtro_sem = self._input("Filtro [Por defecto opción 1]: ").strip() or "1"
         mapa_semaforo = {
             "2": SEMAFORO_ROJO,
             "3": SEMAFORO_AMARILLO,
@@ -655,7 +655,7 @@ class InterfazConsola:
 
     def opcion_exportar_reportes(self) -> None:
         self._titulo("9. GENERAR Y EXPORTAR GRAFICOS + REPORTE ANALITICO")
-        sel = self._input("Frecuencia evolucion temporal: [1] Mensual | [2] Semanal [1]: ").strip() or "1"
+        sel = self._input("Frecuencia evolucion temporal: [1] Mensual | [2] Semanal [Por defecto opción 1]: ").strip() or "1"
         freq = "W" if sel == "2" else "ME"
 
         matplotlib.use("Agg")
