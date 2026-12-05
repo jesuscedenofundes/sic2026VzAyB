@@ -1,0 +1,6 @@
+id_gasto,fecha,mes_periodo,rif_proveedor,nombre_proveedor,nro_factura,categoria,descripcion,monto_usd,motivo_rechazo
+G-059,2025-01-03,2025-01,J-40556677-8,ElectroServicios Mérida C.A.,FAC-ELC-1001,Electricidad,Mantenimiento eléctrico y luminarias,160.92,Factura duplicada (mismo RIF y nro_factura)
+G-060,2025-01-11,2025-01,J-30987654-2,Servicios Limpieza Integral C.A.,FAC-LMP-1002,Limpieza,Servicio de limpieza y aseo en áreas comunes,178.35,Factura duplicada (mismo RIF y nro_factura)
+G-061,2026-06-10,2026-06,X-12345678-9,Proveedor Letra Inválida C.A.,FAC-ERR-001,Limpieza,Factura con letra inicial de RIF no permitida,150.0,RIF inválido
+G-062,2026-06-12,2026-06,J401234567,Proveedor Sin Guiones C.A.,FAC-ERR-002,Administración,Factura con RIF sin guiones,165.0,RIF inválido
+G-063,2026-06-15,2026-06,J-40998877-6,Suministros Incompletos C.A.,FAC-ERR-003,Electricidad,Registro con monto vacío para prueba de validación,,"Monto nulo, no numérico o <= 0"

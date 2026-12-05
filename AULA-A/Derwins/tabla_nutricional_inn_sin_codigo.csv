@@ -1,0 +1,17 @@
+producto,grupo,origen,proteina_g,carbohidratos_g,kcal
+huevo,proteina,animal,12.4,1.5,156
+pollo,proteina,animal,20.2,0,183
+carne_res,proteina,animal,21.6,0,104
+atun_lata,proteina,animal,23.2,0,96
+sardina_lata,proteina,animal,24.9,0,183
+lentejas,proteina,vegetal,23.9,59.7,252
+caraotas,proteina,vegetal,23,59.3,248
+queso_blanco,proteina,animal,18.3,0.8,313
+harina_maiz_precocida,carbohidrato,vegetal,7.2,82,355
+pasta,carbohidrato,vegetal,15,69.3,353
+arroz,carbohidrato,vegetal,8.1,77.7,345
+avena,carbohidrato,vegetal,9.6,71.2,348
+papa,carbohidrato,vegetal,2,19.5,81
+platano,carbohidrato,vegetal,1.4,37.1,148
+yuca,carbohidrato,vegetal,1.1,36.5,143
+pan,carbohidrato,vegetal,11.4,60.2,295
