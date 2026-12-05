@@ -1,0 +1,6 @@
+canal,moneda_origen,moneda_destino,comision_pct,comision_fija
+Pago_Movil_Bs,VES,VES,0.0,0.0
+Transferencia_Banco,VES,VES,0.3,5.0
+Binance_P2P,USDT,VES,0.1,0.0
+Pago_Directo_USDT,USDT,USDT,0.0,1.0
+Tarjeta_Internacional_Banco,USD,VES,3.0,0.0
