@@ -41,16 +41,29 @@ def convertir_a_base(cantidad: float, unidad: str) -> Tuple[float, str]:
 
 
 class Empresa:
-    """Comercio registrado en una zona. No guarda direccion exacta."""
+    """Organizacion registrada en una zona (comercio u ONG/centro de acopio). No guarda direccion exacta."""
 
-    def __init__(self, id_empresa: str, nombre: str, zona: str, rubro: str, reputacion: float = 0.0) -> None:
-        """Crea una empresa.
+    TIPOS_VALIDOS = ("comercio", "ong")
+
+    def __init__(
+        self,
+        id_empresa: str,
+        nombre: str,
+        zona: str,
+        rubro: str,
+        reputacion: float = 0.0,
+        tipo: str = "comercio",
+        publicitada: bool = False,
+    ) -> None:
+        """Crea una empresa u organizacion.
 
         :param id_empresa: codigo unico, por ejemplo E001.
-        :param nombre: nombre comercial.
+        :param nombre: nombre comercial o de la organizacion.
         :param zona: zona donde opera (Iribarren, Palavecino, Cabudare, etc.).
-        :param rubro: tipo de negocio.
+        :param rubro: tipo de negocio o de ayuda.
         :param reputacion: promedio de puntuaciones, 0.0 si no tiene resenas.
+        :param tipo: comercio u ong.
+        :param publicitada: si es True, se muestra primero en las busquedas del consumidor.
         :return: None.
         """
         self.id_empresa = id_empresa
@@ -58,6 +71,23 @@ class Empresa:
         self.zona = zona
         self.rubro = rubro
         self.reputacion = float(reputacion)
+        tipo_norm = str(tipo).strip().lower()
+        self.tipo = tipo_norm if tipo_norm in self.TIPOS_VALIDOS else "comercio"
+        self.publicitada = bool(publicitada)
+
+    def es_ong(self) -> bool:
+        """Indica si la organizacion es ONG o centro de acopio.
+
+        :return: True si tipo es ong.
+        """
+        return self.tipo == "ong"
+
+    def es_comercio(self) -> bool:
+        """Indica si la organizacion es un comercio.
+
+        :return: True si tipo es comercio.
+        """
+        return self.tipo == "comercio"
 
     def to_dict(self) -> Dict[str, Any]:
         """Convierte la empresa a diccionario con los nombres de columna del CSV.
@@ -70,6 +100,8 @@ class Empresa:
             "zona": self.zona,
             "rubro": self.rubro,
             "reputacion": self.reputacion,
+            "tipo": self.tipo,
+            "publicitada": int(self.publicitada),
         }
 
     @classmethod
@@ -85,6 +117,8 @@ class Empresa:
             str(datos["zona"]),
             str(datos["rubro"]),
             float(datos.get("reputacion", 0.0)),
+            str(datos.get("tipo") or "comercio"),
+            str(datos.get("publicitada", "0")).strip().lower() in ("1", "true", "si", "s", "yes"),
         )
 
     def formatear(self) -> str:
@@ -92,9 +126,11 @@ class Empresa:
 
         :return: descripcion de la empresa.
         """
+        etiqueta_tipo = "ONG" if self.es_ong() else "Comercio"
+        marca = " [Publicitada]" if self.publicitada else ""
         return (
-            f"{self.id_empresa}  {self.nombre:<30} {self.zona:<12} {self.rubro:<14} "
-            f"Reputacion: {self.reputacion:.2f}/5"
+            f"{self.id_empresa}  {self.nombre:<30} {self.zona:<12} {self.rubro:<18} "
+            f"{etiqueta_tipo:<9} Rep: {self.reputacion:.2f}/5{marca}"
         )
 
 
@@ -217,10 +253,11 @@ class Producto:
         )
 
     @staticmethod
-    def encabezado(con_empresa: bool = False) -> str:
+    def encabezado(con_empresa: bool = False, titulo_empresa: str = "Empresa") -> str:
         """Encabezado de la tabla de productos.
 
         :param con_empresa: si es True, agrega la columna de empresa al inicio.
+        :param titulo_empresa: texto de la primera columna (Empresa, ONG / Centros de Acopio, etc.).
         :return: texto del encabezado con su linea separadora.
         """
         columnas = (
@@ -228,7 +265,7 @@ class Producto:
             f"{'USD por unidad':>19}{'Stock':>7}{'Cal.':>5}  {'Actualizado':<11}"
         )
         if con_empresa:
-            columnas = f"{'Empresa':<36}" + columnas
+            columnas = f"{titulo_empresa[:35]:<36}" + columnas
         return columnas + "\n" + "-" * len(columnas)
 
     def formatear(self, etiqueta_empresa: Optional[str] = None) -> str:
@@ -238,9 +275,14 @@ class Producto:
         :return: fila formateada.
         """
         cantidad = f"{self.cantidad_neta:g}{self.unidad}"
-        por_unidad = f"{self.precio_por_unidad():.5f}/{self.unidad_base()}"
+        if self.precio_usd <= 0:
+            precio_txt = "Donac."
+            por_unidad = "gratis"
+        else:
+            precio_txt = f"{self.precio_usd:>7.2f}"
+            por_unidad = f"{self.precio_por_unidad():.5f}/{self.unidad_base()}"
         fila = (
-            f"{self.id_producto:<7}{self.nombre[:27]:<28}{self.categoria[:11]:<12}{self.precio_usd:>7.2f}"
+            f"{self.id_producto:<7}{self.nombre[:27]:<28}{self.categoria[:11]:<12}{precio_txt:>7}"
             f"{cantidad:>9}{por_unidad:>19}{self.stock:>7}{self.calidad:>5}  {self.fecha_act:<11}"
         )
         if etiqueta_empresa is not None:
@@ -452,18 +494,45 @@ class Inventario:
         return sum(p.precio_usd * p.stock for p in productos)
 
     @staticmethod
-    def formatear_tabla(productos: List[Producto], etiquetas_empresa: Optional[Dict[str, str]] = None) -> str:
+    def formatear_tabla(
+        productos: List[Producto],
+        etiquetas_empresa: Optional[Dict[str, str]] = None,
+        titulo_empresa: str = "Empresa",
+    ) -> str:
         """Tabla de productos lista para imprimir.
 
         :param productos: productos a mostrar.
         :param etiquetas_empresa: diccionario id_empresa -> texto a mostrar; None para omitir la columna.
+        :param titulo_empresa: texto de la primera columna del encabezado.
         :return: texto multilinea.
         """
         if not productos:
             return "No hay productos para mostrar."
         con_empresa = etiquetas_empresa is not None
-        filas = [Producto.encabezado(con_empresa)]
+        filas = [Producto.encabezado(con_empresa, titulo_empresa)]
         for producto in productos:
             etiqueta = etiquetas_empresa.get(producto.id_empresa, producto.id_empresa) if con_empresa else None
             filas.append(producto.formatear(etiqueta))
+        return "\n".join(filas)
+
+    @staticmethod
+    def formatear_tabla_insumos(productos: List[Producto]) -> str:
+        """Tabla de insumos humanitarios sin columnas de precio ni calidad comercial.
+
+        :param productos: insumos a mostrar.
+        :return: texto multilinea.
+        """
+        if not productos:
+            return "No hay insumos para mostrar."
+        encabezado = (
+            f"{'Codigo':<7}{'Insumo':<32}{'Categoria':<14}{'Presentacion':>12}"
+            f"{'Stock':>8}  {'Actualizado':<11}"
+        )
+        filas = [encabezado, "-" * len(encabezado)]
+        for producto in productos:
+            presentacion = f"{producto.cantidad_neta:g}{producto.unidad}"
+            filas.append(
+                f"{producto.id_producto:<7}{producto.nombre[:31]:<32}{producto.categoria[:13]:<14}"
+                f"{presentacion:>12}{producto.stock:>8}  {producto.fecha_act:<11}"
+            )
         return "\n".join(filas)

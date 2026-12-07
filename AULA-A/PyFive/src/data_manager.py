@@ -12,7 +12,7 @@ RUTA_EMPRESAS = os.path.join(RUTA_DATA, "empresas.csv")
 RUTA_PRODUCTOS = os.path.join(RUTA_DATA, "productos.csv")
 RUTA_RESENAS = os.path.join(RUTA_DATA, "resenas.csv")
 
-COLUMNAS_EMPRESAS: List[str] = ["id_empresa", "nombre", "zona", "rubro", "reputacion"]
+COLUMNAS_EMPRESAS: List[str] = ["id_empresa", "nombre", "zona", "rubro", "reputacion", "tipo", "publicitada"]
 COLUMNAS_PRODUCTOS: List[str] = [
     "id_producto", "id_empresa", "nombre", "categoria", "precio_usd",
     "cantidad_neta", "unidad", "stock", "calidad", "fecha_act",
@@ -57,10 +57,14 @@ def limpiar_empresas(df: pd.DataFrame) -> pd.DataFrame:
     :param df: DataFrame crudo de empresas.
     :return: DataFrame limpio con tipos correctos y sin ids repetidos.
     """
-    df = _limpiar_texto(df.copy(), ["id_empresa", "nombre", "zona", "rubro"])
+    df = _limpiar_texto(df.copy(), ["id_empresa", "nombre", "zona", "rubro", "tipo"])
     df = df.dropna(subset=["id_empresa", "nombre", "zona"])
     df["rubro"] = df["rubro"].fillna("Sin rubro")
     df["reputacion"] = pd.to_numeric(df["reputacion"], errors="coerce").fillna(0.0).astype(float)
+    df["tipo"] = df["tipo"].fillna("comercio").astype(str).str.strip().str.lower()
+    df.loc[~df["tipo"].isin(["comercio", "ong"]), "tipo"] = "comercio"
+    df["publicitada"] = df["publicitada"].fillna("0").astype(str).str.strip().str.lower()
+    df["publicitada"] = df["publicitada"].map(lambda v: 1 if v in ("1", "true", "si", "s", "yes") else 0).astype(int)
     df = df.drop_duplicates(subset="id_empresa", keep="first")
     return df[COLUMNAS_EMPRESAS].reset_index(drop=True)
 
@@ -75,11 +79,11 @@ def limpiar_productos(df: pd.DataFrame) -> pd.DataFrame:
     df = df.dropna(subset=["id_producto", "id_empresa", "nombre", "unidad"])
     for columna in ("precio_usd", "cantidad_neta", "stock", "calidad"):
         df[columna] = pd.to_numeric(df[columna], errors="coerce")
-    # Un precio o una cantidad invalidos hacen inutilizable la fila; stock y calidad tienen valor por defecto.
+    # Precio 0 se admite para insumos de ONG; cantidad neta debe ser positiva.
     df = df.dropna(subset=["precio_usd", "cantidad_neta"])
-    df = df[(df["precio_usd"] > 0) & (df["cantidad_neta"] > 0)].copy()
+    df = df[(df["precio_usd"] >= 0) & (df["cantidad_neta"] > 0)].copy()
     df["stock"] = df["stock"].fillna(0).clip(lower=0).astype(int)
-    df["calidad"] = df["calidad"].fillna(3).clip(lower=1, upper=5).astype(int)
+    df["calidad"] = df["calidad"].fillna(3).clip(lower=0, upper=5).astype(int)
     df["categoria"] = df["categoria"].fillna("Sin categoria")
     df["unidad"] = df["unidad"].str.lower()
     df["fecha_act"] = df["fecha_act"].fillna(hoy())
@@ -283,3 +287,37 @@ def buscar_empresa(empresas: pd.DataFrame, id_empresa: str) -> Optional[Empresa]
     """
     filas = empresas[empresas["id_empresa"] == id_empresa]
     return Empresa.from_dict(filas.iloc[0].to_dict()) if not filas.empty else None
+
+
+def filtrar_por_tipo(empresas: pd.DataFrame, tipo: str) -> pd.DataFrame:
+    """Filtra organizaciones por tipo (comercio u ong).
+
+    :param empresas: DataFrame de empresas.
+    :param tipo: comercio u ong.
+    :return: DataFrame filtrado.
+    """
+    tipo_norm = str(tipo).strip().lower()
+    if "tipo" not in empresas.columns:
+        return empresas.copy() if tipo_norm == "comercio" else empresas.iloc[0:0].copy()
+    return empresas[empresas["tipo"].astype(str).str.lower() == tipo_norm].copy()
+
+
+def ids_por_tipo(empresas: pd.DataFrame, tipo: str) -> List[str]:
+    """Lista de id_empresa de un tipo dado.
+
+    :param empresas: DataFrame de empresas.
+    :param tipo: comercio u ong.
+    :return: lista de codigos.
+    """
+    return filtrar_por_tipo(empresas, tipo)["id_empresa"].astype(str).tolist()
+
+
+def es_comercio_id(empresas: pd.DataFrame, id_empresa: str) -> bool:
+    """Indica si el id corresponde a un comercio.
+
+    :param empresas: DataFrame de empresas.
+    :param id_empresa: codigo a consultar.
+    :return: True si es comercio (o si no hay columna tipo).
+    """
+    empresa = buscar_empresa(empresas, id_empresa)
+    return bool(empresa and empresa.es_comercio())

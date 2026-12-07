@@ -7,7 +7,7 @@ from typing import Any, Callable, Dict, List, Optional
 import pandas as pd
 
 from src import analytics
-from src import data_manager as dm
+from src import data_manager as dm 
 from src.algorithms import (
     TASA_BS_DEFECTO,
     busqueda_binaria,
@@ -24,12 +24,39 @@ UNIDADES_VALIDAS = ["g", "kg", "ml", "l", "un"]
 CRITERIOS = {"1": ("precio", "Precio"), "2": ("precio_unidad", "Precio por unidad real"), "3": ("calidad", "Calidad")}
 
 
-def limpiar_pantalla() -> None:
-    """Limpia la consola de forma compatible con Windows y sistemas Unix.
+def _habilitar_ansi_windows() -> None:
+    """Activa el procesamiento de codigos ANSI en la consola de Windows.
 
     :return: None.
     """
-    os.system("cls" if os.name == "nt" else "clear")
+    if os.name != "nt":
+        return
+    try:
+        import ctypes
+        kernel32 = ctypes.windll.kernel32
+        handle = kernel32.GetStdHandle(-11)
+        modo = ctypes.c_ulong()
+        if kernel32.GetConsoleMode(handle, ctypes.byref(modo)):
+            # ENABLE_VIRTUAL_TERMINAL_PROCESSING = 0x0004
+            kernel32.SetConsoleMode(handle, modo.value | 0x0004)
+    except Exception:
+        pass
+
+
+def limpiar_pantalla() -> None:
+    """Limpia la consola y el historial de scrollback.
+
+    En Windows usa cls (comportamiento clasico) y, si esta disponible,
+    tambien borra el scrollback con ANSI para que no quede rastro del menu anterior.
+
+    :return: None.
+    """
+    if os.name == "nt":
+        os.system("cls")
+    else:
+        os.system("clear")
+    # Borra tambien el scrollback (historial) cuando el terminal soporta ANSI.
+    print("\033[2J\033[3J\033[H", end="", flush=True)
 
 
 def pausar() -> None:
@@ -141,6 +168,7 @@ class MyGestion:
         self.lista_compra: Cola[Dict[str, Any]] = Cola()
         self.tasa_bs: float = TASA_BS_DEFECTO
         self.empresa_activa: Optional[str] = None
+        self.ong_activa: Optional[str] = None
 
     # Utilidades de datos
 
@@ -151,15 +179,19 @@ class MyGestion:
         """
         dm.guardar_productos(dm.inventario_a_df(self.inventario))
 
-    def _zonas(self) -> List[str]:
-        """Zonas con al menos una empresa.
+    def _zonas(self, solo_comercio: bool = True) -> List[str]:
+        """Zonas disponibles.
 
+        :param solo_comercio: si es True solo zonas con comercios (vista del consumidor).
         :return: lista de zonas ordenada alfabeticamente.
         """
-        return sorted(self.empresas["zona"].unique().tolist())
+        origen = dm.filtrar_por_tipo(self.empresas, "comercio") if solo_comercio else self.empresas
+        if origen.empty:
+            return []
+        return sorted(origen["zona"].unique().tolist())
 
     def _indice(self) -> IndiceProductos:
-        """Construye el indice hash de productos por zona y categoria.
+        """Construye el indice hash con productos de comercios y de ONG.
 
         :return: indice listo para consultar.
         """
@@ -167,12 +199,38 @@ class MyGestion:
         indice.indexar(self.inventario.todos())
         return indice
 
+    def _empresas_tipo(self, tipo: str) -> List[Empresa]:
+        """Lista de organizaciones de un tipo.
+
+        :param tipo: comercio u ong.
+        :return: lista de Empresa.
+        """
+        return dm.df_a_empresas(dm.filtrar_por_tipo(self.empresas, tipo))
+
+    def _elegir_organizacion(self, tipo: str) -> Optional[Empresa]:
+        """Lista organizaciones de un tipo y pide elegir una.
+
+        :param tipo: comercio u ong.
+        :return: Empresa elegida o None.
+        """
+        lista = self._empresas_tipo(tipo)
+        etiqueta = "ONG / centros de acopio" if tipo == "ong" else "comercios"
+        if not lista:
+            print(f"No hay {etiqueta} registradas.")
+            return None
+        elegida = elegir_de_lista(f"{etiqueta.capitalize()} registradas:", [e.formatear() for e in lista])
+        return lista[[e.formatear() for e in lista].index(elegida)]
+
     def _etiquetas(self) -> Dict[str, str]:
-        """Etiquetas empresa (zona) para las tablas.
+        """Etiquetas empresa (zona) para las tablas. Las ONG se marcan.
 
         :return: diccionario id_empresa -> texto.
         """
-        return dm.nombres_por_empresa(self.empresas, con_zona=True)
+        etiquetas = dm.nombres_por_empresa(self.empresas, con_zona=True)
+        for empresa in dm.df_a_empresas(self.empresas):
+            if empresa.es_ong():
+                etiquetas[empresa.id_empresa] = f"{empresa.nombre} (ONG)"
+        return etiquetas
 
     def _empresa(self, id_empresa: Optional[str]) -> Optional[Empresa]:
         """Obtiene una empresa por codigo.
@@ -183,16 +241,11 @@ class MyGestion:
         return dm.buscar_empresa(self.empresas, id_empresa) if id_empresa else None
 
     def _elegir_empresa(self) -> Optional[Empresa]:
-        """Lista las empresas y pide elegir una.
+        """Lista los comercios y pide elegir uno.
 
-        :return: Empresa elegida o None si no hay empresas.
+        :return: Empresa elegida o None si no hay comercios.
         """
-        lista = dm.df_a_empresas(self.empresas)
-        if not lista:
-            print("No hay empresas registradas.")
-            return None
-        elegida = elegir_de_lista("Empresas registradas:", [e.formatear() for e in lista])
-        return lista[[e.formatear() for e in lista].index(elegida)]
+        return self._elegir_organizacion("comercio")
 
     # Modo Empresa
 
@@ -210,10 +263,11 @@ class MyGestion:
             print("[3] Agregar producto")
             print("[4] Actualizar producto")
             print("[5] Ver inventario")
-            print("[6] Deshacer ultimo cambio")
-            print("[7] Volver")
-            opcion = elegir_opcion("Opcion: ", [str(i) for i in range(1, 8)])
-            if opcion == "7":
+            print("[6] Publicitar empresa")
+            print("[7] Deshacer ultimo cambio")
+            print("[8] Volver")
+            opcion = elegir_opcion("Opcion: ", [str(i) for i in range(1, 9)])
+            if opcion == "8":
                 return
             acciones = {
                 "1": ("MODO EMPRESA - REGISTRAR EMPRESA", self._registrar_empresa),
@@ -221,15 +275,51 @@ class MyGestion:
                 "3": ("MODO EMPRESA - AGREGAR PRODUCTO", self._agregar_producto),
                 "4": ("MODO EMPRESA - ACTUALIZAR PRODUCTO", self._actualizar_producto),
                 "5": ("MODO EMPRESA - VER INVENTARIO", self._ver_inventario),
-                "6": ("MODO EMPRESA - DESHACER ULTIMO CAMBIO", self._deshacer),
+                "6": ("MODO EMPRESA - PUBLICITAR EMPRESA", self._publicitar_empresa),
+                "7": ("MODO EMPRESA - DESHACER ULTIMO CAMBIO", self._deshacer),
             }
             encabezado, accion = acciones[opcion]
             titulo(encabezado)
             accion()
             pausar()
 
+    def _publicitar_empresa(self) -> None:
+        """Elige un comercio para que aparezca primero en las busquedas del consumidor.
+
+        Solo aplica a comercios. Las ONG no se publicitan.
+
+        :return: None.
+        """
+        while True:
+            comercios = self._empresas_tipo("comercio")
+            if not comercios:
+                print("No hay comercios registrados.")
+                return
+            opciones = [e.formatear() for e in comercios]
+            opciones.append("Volver")
+            elegida = elegir_de_lista("Comercios disponibles para publicitar:", opciones)
+            if elegida == "Volver":
+                return
+            empresa = comercios[opciones.index(elegida)]
+            if empresa.publicitada:
+                print(f"{empresa.nombre} ya esta publicitada.")
+                if elegir_opcion("Quitar la publicidad? [Y/N]: ", ["y", "n"]) != "y":
+                    continue
+                self.empresas.loc[self.empresas["id_empresa"] == empresa.id_empresa, "publicitada"] = 0
+                dm.guardar_empresas(self.empresas)
+                print(f"Se quito la publicidad de {empresa.nombre}.")
+                continue
+            confirmar = elegir_opcion(f"Publicitar a {empresa.nombre}? [Y/N]: ", ["y", "n"])
+            if confirmar != "y":
+                continue
+            # Solo una empresa publicitada a la vez.
+            self.empresas["publicitada"] = 0
+            self.empresas.loc[self.empresas["id_empresa"] == empresa.id_empresa, "publicitada"] = 1
+            dm.guardar_empresas(self.empresas)
+            print(f"{empresa.nombre} ahora aparece primero en las busquedas por zona.")
+
     def _registrar_empresa(self) -> None:
-        """Registra una empresa nueva y la deja como activa.
+        """Registra un comercio nuevo y lo deja como activo.
 
         :return: None.
         """
@@ -239,11 +329,11 @@ class MyGestion:
             zona = leer_texto("Zona: ").title()
         rubro = leer_texto("Rubro: ").title()
         id_empresa = dm.siguiente_id(self.empresas["id_empresa"], "E")
-        empresa = Empresa(id_empresa, nombre, zona, rubro, 0.0)
+        empresa = Empresa(id_empresa, nombre, zona, rubro, 0.0, tipo="comercio")
         self.empresas = dm.agregar_empresa(self.empresas, empresa)
         dm.guardar_empresas(self.empresas)
         self.empresa_activa = id_empresa
-        print(f"Empresa registrada con codigo {id_empresa} y seleccionada como activa.")
+        print(f"Comercio registrado con codigo {id_empresa} y seleccionado como activo.")
 
     def _seleccionar_empresa(self) -> None:
         """Cambia la empresa activa.
@@ -256,13 +346,14 @@ class MyGestion:
             print(f"Empresa activa: {empresa.nombre}")
 
     def _requiere_empresa(self) -> Optional[Empresa]:
-        """Verifica que haya una empresa activa.
+        """Verifica que haya un comercio activo.
 
-        :return: la empresa activa o None con un aviso.
+        :return: el comercio activo o None con un aviso.
         """
         empresa = self._empresa(self.empresa_activa)
-        if empresa is None:
-            print("Primero registre o seleccione una empresa.")
+        if empresa is None or not empresa.es_comercio():
+            print("Primero registre o seleccione un comercio.")
+            return None
         return empresa
 
     def _agregar_producto(self) -> None:
@@ -378,12 +469,40 @@ class MyGestion:
                 accion()
                 pausar()
 
+    def _ids_ong(self) -> set:
+        """Codigos de las organizaciones tipo ONG.
+
+        :return: conjunto de id_empresa.
+        """
+        return set(dm.ids_por_tipo(self.empresas, "ong"))
+
+    def _mostrar_catalogo_separado(self, productos: List[Producto]) -> None:
+        """Muestra comercios y ONG en bloques separados con encabezado propio.
+
+        :param productos: productos a mostrar.
+        :return: None.
+        """
+        ids_ong = self._ids_ong()
+        etiquetas = self._etiquetas()
+        ids_publicitadas = set(
+            self.empresas.loc[self.empresas["publicitada"].astype(str).isin(["1", "True", "true"]), "id_empresa"]
+            .astype(str)
+        )
+        comercios = [p for p in productos if p.id_empresa not in ids_ong]
+        # Los productos de la empresa publicitada van primero.
+        comercios.sort(key=lambda p: 0 if p.id_empresa in ids_publicitadas else 1)
+        ongs = [p for p in productos if p.id_empresa in ids_ong]
+        print(Inventario.formatear_tabla(comercios, etiquetas))
+        if ongs:
+            print()
+            print(Inventario.formatear_tabla(ongs, etiquetas, titulo_empresa="ONG / Centros de Acopio"))
+
     def _buscar_por_zona(self) -> None:
         """Muestra los productos de una zona y las categorias que ofrece.
 
         :return: None.
         """
-        zona = elegir_de_lista("Zonas disponibles:", self._zonas())
+        zona = elegir_de_lista("Zonas disponibles:", self._zonas(solo_comercio=False))
         productos = self._indice().buscar(zona=zona)
         por_zona = categorias_por_zona(self.inventario.todos(), dm.zonas_por_empresa(self.empresas))
         print(f"\nCategorias en {zona}: {', '.join(sorted(por_zona.get(zona, set())))}")
@@ -394,14 +513,14 @@ class MyGestion:
         if comunes:
             print(f"Disponibles en todas las zonas: {', '.join(sorted(comunes))}")
         print()
-        print(Inventario.formatear_tabla(productos, self._etiquetas()))
+        self._mostrar_catalogo_separado(productos)
 
     def _ordenar_y_filtrar(self) -> None:
         """Filtra por zona, categoria y rango de precio, y ordena con Quick Sort.
 
         :return: None.
         """
-        zona = elegir_de_lista("Zona (Enter para todas):", self._zonas(), opcional=True)
+        zona = elegir_de_lista("Zona (Enter para todas):", self._zonas(solo_comercio=False), opcional=True)
         categorias = sorted({p.categoria for p in self.inventario.todos()})
         categoria = elegir_de_lista("Categoria (Enter para todas):", categorias, opcional=True)
         productos = self._indice().buscar(zona=zona, categoria=categoria)
@@ -427,7 +546,7 @@ class MyGestion:
 
         :return: None.
         """
-        zona = elegir_de_lista("Zona (Enter para todas):", self._zonas(), opcional=True)
+        zona = elegir_de_lista("Zona (Enter para todas):", self._zonas(solo_comercio=False), opcional=True)
         categorias = sorted({p.categoria for p in self.inventario.todos()})
         categoria = elegir_de_lista("Categoria (Enter para todas):", categorias, opcional=True)
         moneda = elegir_opcion("Moneda del presupuesto [usd/bs]: ", ["usd", "bs"]).upper()
@@ -435,6 +554,8 @@ class MyGestion:
         print("Prioridad: [1] Ahorro y volumen  [2] Calidad")
         objetivo = "ahorro" if elegir_opcion("Opcion: ", ["1", "2"]) == "1" else "calidad"
         productos = self._indice().buscar(zona=zona, categoria=categoria)
+        # Los insumos de ONG (precio 0) no entran en la optimizacion por presupuesto.
+        productos = [p for p in productos if p.precio_usd > 0 and p.stock > 0]
         comparacion = comparar_estrategias(productos, monto, objetivo, moneda, self.tasa_bs)
         print()
         print(formatear_comparativa(comparacion, self.tasa_bs, self._etiquetas()))
@@ -548,6 +669,182 @@ class MyGestion:
         self.tasa_bs = leer_numero("Nueva tasa (Bs por USD): ", 0.01)
         print(f"Tasa actualizada a {self.tasa_bs:.2f} Bs por USD.")
 
+    # Modo ONG / Centro de Acopio
+
+    def modo_ong(self) -> None:
+        """Menu de gestion de insumos humanitarios aislado del circuito comercial.
+
+        :return: None.
+        """
+        while True:
+            titulo("MODO ONG / CENTRO DE ACOPIO")
+            activa = self._empresa(self.ong_activa)
+            if activa and not activa.es_ong():
+                activa = None
+                self.ong_activa = None
+            print(f"ONG activa: {activa.nombre if activa else 'ninguna'}")
+            print("[1] Registrar ONG / centro de acopio")
+            print("[2] Seleccionar ONG activa")
+            print("[3] Registrar entrada de insumo")
+            print("[4] Registrar salida de insumo")
+            print("[5] Ver existencias")
+            print("[6] Deshacer ultimo cambio")
+            print("[7] Volver")
+            opcion = elegir_opcion("Opcion: ", [str(i) for i in range(1, 8)])
+            if opcion == "7":
+                return
+            acciones = {
+                "1": ("MODO ONG - REGISTRAR ORGANIZACION", self._registrar_ong),
+                "2": ("MODO ONG - SELECCIONAR ORGANIZACION", self._seleccionar_ong),
+                "3": ("MODO ONG - ENTRADA DE INSUMO", self._entrada_insumo),
+                "4": ("MODO ONG - SALIDA DE INSUMO", self._salida_insumo),
+                "5": ("MODO ONG - VER EXISTENCIAS", self._ver_existencias_ong),
+                "6": ("MODO ONG - DESHACER ULTIMO CAMBIO", self._deshacer_ong),
+            }
+            encabezado, accion = acciones[opcion]
+            titulo(encabezado)
+            accion()
+            pausar()
+
+    def _registrar_ong(self) -> None:
+        """Registra una ONG o centro de acopio y la deja como activa.
+
+        :return: None.
+        """
+        nombre = leer_texto("Nombre de la ONG o centro de acopio: ")
+        zona = elegir_de_lista("Zonas existentes (Enter para escribir una nueva):", self._zonas(solo_comercio=False), opcional=True)
+        if zona is None:
+            zona = leer_texto("Zona: ").title()
+        rubro = leer_texto("Rubro / tipo de ayuda: ").title()
+        id_empresa = dm.siguiente_id(self.empresas["id_empresa"], "E")
+        organizacion = Empresa(id_empresa, nombre, zona, rubro, 0.0, tipo="ong")
+        self.empresas = dm.agregar_empresa(self.empresas, organizacion)
+        dm.guardar_empresas(self.empresas)
+        self.ong_activa = id_empresa
+        print(f"Organizacion registrada con codigo {id_empresa} y seleccionada como activa.")
+
+    def _seleccionar_ong(self) -> None:
+        """Cambia la ONG activa.
+
+        :return: None.
+        """
+        organizacion = self._elegir_organizacion("ong")
+        if organizacion:
+            self.ong_activa = organizacion.id_empresa
+            print(f"ONG activa: {organizacion.nombre}")
+
+    def _requiere_ong(self) -> Optional[Empresa]:
+        """Verifica que haya una ONG activa.
+
+        :return: la ONG activa o None con un aviso.
+        """
+        organizacion = self._empresa(self.ong_activa)
+        if organizacion is None or not organizacion.es_ong():
+            print("Primero registre o seleccione una ONG / centro de acopio.")
+            return None
+        return organizacion
+
+    def _entrada_insumo(self) -> None:
+        """Registra un insumo nuevo o suma stock a uno existente (sin precio).
+
+        :return: None.
+        """
+        organizacion = self._requiere_ong()
+        if not organizacion:
+            return
+        insumos = self.inventario.por_empresa(organizacion.id_empresa)
+        print("[1] Insumo nuevo")
+        print("[2] Sumar stock a un insumo existente")
+        opcion = elegir_opcion("Opcion: ", ["1", "2"])
+        if opcion == "1":
+            nombre = leer_texto("Nombre del insumo: ")
+            categoria = leer_texto("Categoria: ").title()
+            cantidad = leer_numero("Cantidad neta por unidad/empaque: ", 0.001)
+            unidad = elegir_de_lista("Unidad:", UNIDADES_VALIDAS)
+            stock = leer_numero("Cantidad inicial en inventario: ", 0, tipo=int)
+            producto = Producto(
+                self.inventario.siguiente_id(),
+                organizacion.id_empresa,
+                nombre,
+                categoria,
+                0.0,
+                cantidad,
+                unidad,
+                stock,
+                0,
+            )
+            self.inventario.agregar(producto)
+            self._guardar_productos()
+            print(f"Insumo {producto.id_producto} registrado con stock {stock}.")
+            return
+        if not insumos:
+            print("Esta organizacion no tiene insumos. Registre uno nuevo.")
+            return
+        print(Inventario.formatear_tabla_insumos(insumos))
+        codigo = leer_texto("Codigo del insumo: ").upper()
+        producto = self.inventario.obtener(codigo)
+        if producto is None or producto.id_empresa != organizacion.id_empresa:
+            print("Ese codigo no pertenece a la ONG activa.")
+            return
+        cantidad = leer_numero("Cantidad a ingresar: ", 1, tipo=int)
+        nuevo_stock = producto.stock + cantidad
+        self.inventario.actualizar(codigo, stock=nuevo_stock)
+        self._guardar_productos()
+        print(f"Entrada registrada. Stock de {producto.nombre}: {nuevo_stock}.")
+
+    def _salida_insumo(self) -> None:
+        """Registra una salida de insumo descontando stock.
+
+        :return: None.
+        """
+        organizacion = self._requiere_ong()
+        if not organizacion:
+            return
+        insumos = [p for p in self.inventario.por_empresa(organizacion.id_empresa) if p.stock > 0]
+        if not insumos:
+            print("No hay insumos con stock disponible.")
+            return
+        print(Inventario.formatear_tabla_insumos(insumos))
+        codigo = leer_texto("Codigo del insumo: ").upper()
+        producto = self.inventario.obtener(codigo)
+        if producto is None or producto.id_empresa != organizacion.id_empresa:
+            print("Ese codigo no pertenece a la ONG activa.")
+            return
+        if producto.stock <= 0:
+            print("Ese insumo no tiene stock.")
+            return
+        cantidad = leer_numero(f"Cantidad a entregar (maximo {producto.stock}): ", 1, producto.stock, int)
+        nuevo_stock = producto.stock - cantidad
+        self.inventario.actualizar(codigo, stock=nuevo_stock)
+        self._guardar_productos()
+        print(f"Salida registrada. Stock de {producto.nombre}: {nuevo_stock}.")
+
+    def _ver_existencias_ong(self) -> None:
+        """Muestra las existencias de la ONG activa sin precios.
+
+        :return: None.
+        """
+        organizacion = self._requiere_ong()
+        if not organizacion:
+            return
+        insumos = self.inventario.por_empresa(organizacion.id_empresa)
+        print(organizacion.formatear())
+        print(Inventario.formatear_tabla_insumos(insumos))
+        total_unidades = sum(p.stock for p in insumos)
+        print(f"Total de unidades en inventario: {total_unidades}")
+
+    def _deshacer_ong(self) -> None:
+        """Revierte el ultimo cambio de inventario (compartido con el historial general).
+
+        :return: None.
+        """
+        mensaje = self.inventario.deshacer()
+        if mensaje is None:
+            print("No hay cambios para deshacer en esta sesion.")
+            return
+        self._guardar_productos()
+        print(mensaje)
+
     # Analitica
 
     def modo_analitica(self) -> None:
@@ -556,10 +853,15 @@ class MyGestion:
         :return: None.
         """
         titulo("ANALITICA DEL MERCADO")
-        productos = dm.inventario_a_df(self.inventario)
-        analytics.reporte_completo(productos, self.empresas, self.resenas)
+        ids_comercio = set(dm.ids_por_tipo(self.empresas, "comercio"))
+        productos_comerciales = [
+            p for p in self.inventario.todos() if p.id_empresa in ids_comercio
+        ]
+        productos = dm.inventario_a_df(Inventario(productos_comerciales))
+        comercios = dm.filtrar_por_tipo(self.empresas, "comercio")
+        analytics.reporte_completo(productos, comercios, self.resenas)
         if elegir_opcion("\nGuardar grafico de precios por categoria en un PNG? [s/n]: ", ["s", "n"]) == "s":
-            ruta = analytics.graficar_precio_por_categoria(productos, self.empresas)
+            ruta = analytics.graficar_precio_por_categoria(productos, comercios)
             print(f"Grafico guardado en {ruta}")
         pausar()
 
@@ -574,14 +876,17 @@ class MyGestion:
             titulo("MyGest - PyFive")
             print("[1] Modo Empresa")
             print("[2] Modo Consumidor")
-            print("[3] Analitica del Mercado")
-            print("[4] Salir")
-            opcion = elegir_opcion("Opcion: ", ["1", "2", "3", "4"])
+            print("[3] Modo ONG / Centro de Acopio")
+            print("[4] Analitica del Mercado")
+            print("[5] Salir")
+            opcion = elegir_opcion("Opcion: ", ["1", "2", "3", "4", "5"])
             if opcion == "1":
                 self.modo_empresa()
             elif opcion == "2":
                 self.modo_consumidor()
             elif opcion == "3":
+                self.modo_ong()
+            elif opcion == "4":
                 self.modo_analitica()
             else:
                 print("Hasta luego.")
@@ -593,12 +898,19 @@ def main() -> None:
 
     :return: None.
     """
+    _habilitar_ansi_windows()
     if hasattr(sys.stdout, "reconfigure"):
-        sys.stdout.reconfigure(encoding="utf-8")
+        try:
+            sys.stdout.reconfigure(encoding="utf-8")
+            sys.stdin.reconfigure(encoding="utf-8")
+        except Exception:
+            pass
     try:
         MyGestion().ejecutar()
-    except (KeyboardInterrupt, EOFError):
+    except KeyboardInterrupt:
         print("\nSesion terminada.")
+    except EOFError:
+        print("\nSesion terminada (entrada cerrada).")
 
 
 if __name__ == "__main__":
