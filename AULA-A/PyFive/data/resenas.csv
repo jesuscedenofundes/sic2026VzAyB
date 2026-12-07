@@ -1,0 +1,17 @@
+id_resena,id_empresa,puntuacion,comentario,fecha
+R001,E001,5,Buenos precios y siempre hay harina,2026-10-28
+R002,E001,5,Atencion rapida y productos frescos,2026-11-02
+R003,E001,4,Falto aceite un dia pero lo repusieron pronto,2026-11-10
+R004,E002,3,Precios normales pero poca variedad,2026-10-30
+R005,E002,4,Buen arroz y buen trato,2026-11-05
+R006,E002,3,Tardaron en atender,2026-11-12
+R007,E003,5,El queso siempre llega fresco,2026-10-29
+R008,E003,4,Buen jamon aunque un poco caro,2026-11-06
+R009,E003,4,Atencion amable,2026-11-14
+R010,E004,4,Tienen de todo en un solo lugar,2026-11-01
+R011,E004,3,Pocos cajeros y mucha cola,2026-11-08
+R012,E004,2,Algunos precios no coincidian con el estante,2026-11-15
+R013,E005,4,Verduras de buena calidad,2026-11-03
+R014,E005,5,Los huevos y el aceite a buen precio,2026-11-11
+R015,E005,3,Algunos tomates llegaron golpeados,2026-11-18
+R016,E007,5,Excelente calidad,2026-11-26
